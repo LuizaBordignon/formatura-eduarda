@@ -1,0 +1,11 @@
+{
+  "perfil": {
+    "nome": "Eduarda",
+    "bio": "Formanda 2026 · 3º ano concluído\nAqui mora o carinho da família"
+  },
+  "boasVindas": "Você conseguiu! A família inteira preparou um cantinho cheio de carinho só pra você.",
+  "itens": {
+    "stories/01-primeiro-dia.svg": { "autor": "Mamãe", "legenda": "Lembra do primeiro dia de aula?" },
+    "posts/01-turma.svg": { "autor": "Família", "legenda": "A turma mais linda do colégio" }
+  }
+}
