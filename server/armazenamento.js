@@ -7,9 +7,11 @@ const UMA_HORA = 60 * 60 * 1000
 
 export function clienteR2() {
   const { R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY } = process.env
+  // aceita só o ID ou o endpoint inteiro (https://<id>.r2.cloudflarestorage.com/...)
+  const conta = R2_ACCOUNT_ID.trim().replace(/^https?:\/\//, '').split(/[./]/)[0]
   return new S3Client({
     region: 'auto',
-    endpoint: `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+    endpoint: `https://${conta}.r2.cloudflarestorage.com`,
     forcePathStyle: true,
     credentials: { accessKeyId: R2_ACCESS_KEY_ID, secretAccessKey: R2_SECRET_ACCESS_KEY },
   })
