@@ -103,6 +103,7 @@ function acharAvatar() {
 // ---------- app ----------
 
 const app = express()
+app.set('trust proxy', 1) // atrás do proxy (Dokploy/Traefik), para saber se é https
 app.use(express.json())
 
 app.post('/api/login', (req, res) => {
@@ -115,7 +116,7 @@ app.post('/api/login', (req, res) => {
   res.cookie('sessao', criarToken(USUARIO), {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: req.secure,
     maxAge: DURACAO_SESSAO,
   })
   res.json({ ok: true })

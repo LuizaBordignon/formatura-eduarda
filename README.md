@@ -13,6 +13,23 @@ npm run dev      # abre em http://localhost:5173
 
 Para publicar: `npm run build` e depois `npm start` (tudo sai na porta 3001).
 
+## Subir no Dokploy
+
+É **um app só**: o Express serve a API, as fotos e o front pronto.
+
+1. **Create Application** → Provider **GitHub** → repositório `formatura-eduarda`, branch `main`.
+2. **Build Type:** `Dockerfile`.
+3. **Environment:** `SEGREDO=<um texto grande e aleatório>` (e `USUARIO=eduarda`).
+4. **Domains:** adicione o domínio, porta **3001**, HTTPS ligado.
+5. **Advanced → Mounts:** um *Bind Mount* com host path `/root/edugram/media` e mount path `/app/media`.
+6. Envie as fotos e vídeos para o servidor (eles não vão para o GitHub):
+   ```bash
+   scp -r media root@IP_DO_SERVIDOR:/root/edugram/
+   ```
+7. **Deploy**.
+
+Para trocar ou adicionar fotos depois, é só mandar de novo com `scp`; não precisa refazer o deploy.
+
 ## Login
 
 Qualquer usuário e qualquer senha entram (só não pode deixar em branco).
