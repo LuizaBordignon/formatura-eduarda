@@ -3,12 +3,14 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { criarArmazenamento } from './armazenamento.js'
 
 try { process.loadEnvFile() } catch { /* .env é opcional */ }
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const MEDIA = path.join(ROOT, 'media')
 const DIST = path.join(ROOT, 'dist')
+const armazenamento = criarArmazenamento(MEDIA)
 
 const PORT = Number(process.env.PORT) || 3001
 const USUARIO = (process.env.USUARIO || 'eduarda').trim().toLowerCase()
@@ -64,40 +66,41 @@ function nomeDoArquivo(arquivo) {
     .replace(/(^|\s)(\p{L})/gu, (_, espaco, l) => espaco + l.toUpperCase())
 }
 
-function lerConfig() {
+// conteudo.json: primeiro o que estiver no armazenamento, senão o do repositório
+async function lerConfig() {
+  const texto = (await armazenamento.lerTexto('conteudo.json')) ??
+    (fs.existsSync(path.join(MEDIA, 'conteudo.json')) ? fs.readFileSync(path.join(MEDIA, 'conteudo.json'), 'utf8') : null)
   try {
-    return JSON.parse(fs.readFileSync(path.join(MEDIA, 'conteudo.json'), 'utf8'))
+    return JSON.parse(texto) || {}
   } catch {
     return {}
   }
 }
 
-function listarPasta(pasta, itens = {}) {
-  const dir = path.join(MEDIA, pasta)
-  if (!fs.existsSync(dir)) return []
-  return fs.readdirSync(dir)
+async function listarPasta(pasta, itens = {}) {
+  const arquivos = (await armazenamento.listar(pasta))
     .filter((f) => {
       const ext = path.extname(f).toLowerCase()
       return IMAGENS.has(ext) || VIDEOS.has(ext)
     })
     .sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }))
-    .map((arquivo) => {
-      const chave = `${pasta}/${arquivo}`
-      const extra = itens[chave] || {}
-      return {
-        id: chave,
-        tipo: VIDEOS.has(path.extname(arquivo).toLowerCase()) ? 'video' : 'imagem',
-        src: `/media/${pasta}/${encodeURIComponent(arquivo)}`,
-        autor: extra.autor || nomeDoArquivo(arquivo),
-        legenda: extra.legenda || '',
-      }
-    })
+  return Promise.all(arquivos.map(async (arquivo) => {
+    const chave = `${pasta}/${arquivo}`
+    const extra = itens[chave] || {}
+    return {
+      id: chave,
+      tipo: VIDEOS.has(path.extname(arquivo).toLowerCase()) ? 'video' : 'imagem',
+      src: await armazenamento.url(chave),
+      autor: extra.autor || nomeDoArquivo(arquivo),
+      legenda: extra.legenda || '',
+    }
+  }))
 }
 
-function acharAvatar() {
-  const arquivo = fs.existsSync(MEDIA) &&
-    fs.readdirSync(MEDIA).find((f) => path.parse(f).name === 'perfil' && IMAGENS.has(path.extname(f).toLowerCase()))
-  return arquivo ? `/media/${encodeURIComponent(arquivo)}` : null
+async function acharAvatar() {
+  const arquivo = (await armazenamento.listar(''))
+    .find((f) => path.parse(f).name === 'perfil' && IMAGENS.has(path.extname(f).toLowerCase()))
+  return arquivo ? armazenamento.url(arquivo) : null
 }
 
 // ---------- app ----------
@@ -129,22 +132,33 @@ app.post('/api/logout', (_req, res) => {
 
 app.get('/api/me', exigirLogin, (req, res) => res.json({ usuario: req.usuario }))
 
-app.get('/api/conteudo', exigirLogin, (_req, res) => {
-  const config = lerConfig()
-  const itens = config.itens || {}
-  res.json({
-    perfil: {
-      nome: 'Eduarda',
-      usuario: USUARIO,
-      bio: 'Formanda 2026',
-      ...config.perfil,
-      avatar: acharAvatar(),
-    },
-    boasVindas: config.boasVindas || 'Você conseguiu! A família inteira preparou um cantinho cheio de carinho só pra você.',
-    stories: listarPasta('stories', itens),
-    reels: listarPasta('reels', itens),
-    posts: listarPasta('posts', itens),
-  })
+app.get('/api/conteudo', exigirLogin, async (_req, res) => {
+  try {
+    const config = await lerConfig()
+    const itens = config.itens || {}
+    const [avatar, stories, reels, posts] = await Promise.all([
+      acharAvatar(),
+      listarPasta('stories', itens),
+      listarPasta('reels', itens),
+      listarPasta('posts', itens),
+    ])
+    res.json({
+      perfil: {
+        nome: 'Eduarda',
+        usuario: USUARIO,
+        bio: 'Formanda 2026',
+        ...config.perfil,
+        avatar,
+      },
+      boasVindas: config.boasVindas || 'Você conseguiu! A família inteira preparou um cantinho cheio de carinho só pra você.',
+      stories,
+      reels,
+      posts,
+    })
+  } catch (err) {
+    console.error('Erro ao carregar o conteúdo:', err)
+    res.status(500).json({ erro: 'Não consegui carregar as fotos agora.' })
+  }
 })
 
 // fotos e vídeos só para quem está logada
@@ -157,4 +171,5 @@ if (fs.existsSync(DIST)) {
 
 app.listen(PORT, () => {
   console.log(`Servidor rodando em http://localhost:${PORT}`)
+  console.log(`Fotos e vídeos vindo de: ${armazenamento.nome}`)
 })

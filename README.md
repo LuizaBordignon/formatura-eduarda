@@ -19,16 +19,30 @@ Para publicar: `npm run build` e depois `npm start` (tudo sai na porta 3001).
 
 1. **Create Application** → Provider **GitHub** → repositório `formatura-eduarda`, branch `main`.
 2. **Build Type:** `Dockerfile`.
-3. **Environment:** `SEGREDO=<um texto grande e aleatório>` (e `USUARIO=eduarda`).
+3. **Environment:** `SEGREDO=<um texto grande e aleatório>` e as quatro variáveis `R2_*` (veja abaixo).
 4. **Domains:** adicione o domínio, porta **3001**, HTTPS ligado.
-5. **Advanced → Mounts:** um *Bind Mount* com host path `/root/edugram/media` e mount path `/app/media`.
-6. Envie as fotos e vídeos para o servidor (eles não vão para o GitHub):
-   ```bash
-   scp -r media root@IP_DO_SERVIDOR:/root/edugram/
-   ```
-7. **Deploy**.
+5. **Deploy**.
 
-Para trocar ou adicionar fotos depois, é só mandar de novo com `scp`; não precisa refazer o deploy.
+## Fotos e vídeos no Cloudflare R2
+
+As fotos e vídeos não vão para o GitHub; ficam num bucket do R2.
+
+1. Cloudflare → **R2 Object Storage** → **Create bucket** (ex.: `edugram`). Deixe o acesso público **desligado**.
+2. R2 → **Manage R2 API Tokens** → **Create API Token**, permissão **Object Read & Write**, só para esse bucket.
+3. Copie o **Account ID**, o **Access Key ID** e o **Secret Access Key** para o `.env`:
+   ```
+   R2_ACCOUNT_ID=...
+   R2_ACCESS_KEY_ID=...
+   R2_SECRET_ACCESS_KEY=...
+   R2_BUCKET=edugram
+   ```
+4. Envie a pasta `media/` inteira:
+   ```bash
+   npm run enviar-midia
+   ```
+
+Para adicionar fotos depois: coloque na pasta `media/` e rode `npm run enviar-midia` de novo (só envia o que é novo).
+Para apagar uma foto do site, apague o arquivo no painel do R2.
 
 ## Login
 
