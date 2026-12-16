@@ -146,8 +146,6 @@ code { background: var(--rosa-claro); padding: 1px 6px; border-radius: 6px; font
 .campo input:focus { outline: none; border-color: var(--rosa); box-shadow: 0 0 0 3px rgba(224, 69, 123, 0.18); }
 .campo input[aria-invalid='true'] { border-color: #dc2626; }
 .login-erro { margin: -4px 0 0; color: #b91c1c; font-size: 14px; font-weight: 600; text-align: left; }
-.login-dica { margin: 6px 0 0; font-size: 13px; color: var(--texto-suave); display: flex; align-items: center; justify-content: center; gap: 6px; }
-.login-dica svg { color: var(--rosa); }
 
 /* ---------- boas-vindas ---------- */
 
@@ -219,6 +217,27 @@ code { background: var(--rosa-claro); padding: 1px 6px; border-radius: 6px; font
 .nav--escuro { background: #000; border-top-color: #222; color: #fff; }
 .nav-item { min-width: 56px; min-height: 44px; border: 0; background: none; display: grid; place-items: center; }
 .nav-item.ativo .avatar { box-shadow: 0 0 0 2px currentColor; }
+
+.nav-reels { position: relative; display: grid; place-items: center; }
+.balao {
+  position: absolute; bottom: calc(100% + 12px); left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  min-height: 36px; padding: 8px 14px;
+  border: 0; border-radius: 16px;
+  background: linear-gradient(135deg, #f472b6, var(--rosa));
+  color: #fff; font-size: 14px; font-weight: 800;
+  box-shadow: 0 8px 20px -6px rgba(224, 69, 123, 0.6);
+  animation: balaoPulo 1.6s ease-in-out infinite;
+}
+.balao::after {
+  content: '';
+  position: absolute; top: 100%; left: 50%;
+  translate: -50% -1px;
+  border: 8px solid transparent;
+  border-top-color: var(--rosa);
+}
+@keyframes balaoPulo { 50% { transform: translateY(-6px); } }
 
 .vazio { padding: 32px 16px; text-align: center; color: var(--texto-suave); }
 
@@ -295,9 +314,12 @@ code { background: var(--rosa-claro); padding: 1px 6px; border-radius: 6px; font
   background: linear-gradient(rgba(0, 0, 0, 0.45), transparent); pointer-events: none;
 }
 .stories-midia img, .stories-midia video {
-  width: 100%; height: 100%; object-fit: cover;
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; object-fit: contain;
   animation: zoomSuave 6s ease-out both;
 }
+/* foto horizontal: aparece inteira sobre um fundo desfocado dela mesma */
+.stories-midia .stories-fundo { object-fit: cover; filter: blur(28px) brightness(0.7); transform: scale(1.15); animation: none; }
 .stories-legenda {
   position: absolute; left: 16px; right: 16px; bottom: 32px; z-index: 3;
   margin: 0; padding: 10px 16px;
@@ -326,6 +348,17 @@ code { background: var(--rosa-claro); padding: 1px 6px; border-radius: 6px; font
 }
 .reel-slot, .reel--vazio, .reel--fim { scroll-snap-align: start; scroll-snap-stop: always; }
 .reel-slot, .reel--vazio, .reel--fim { height: 100%; }
+.reel-slot { position: relative; }
+.reels-dica {
+  position: absolute; left: 50%; bottom: 2px; translate: -50% 0;
+  display: flex; flex-direction: column; align-items: center;
+  color: rgba(255, 255, 255, 0.85); font-weight: 700; font-size: 12px; white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  animation: aparecer 0.4s ease 1.5s both;
+}
+.reels-dica svg { opacity: 0.85; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); animation: setaDesce 1.4s ease-in-out infinite; }
+@keyframes setaDesce { 50% { transform: translateY(6px); } }
 .reel {
   position: relative;
   height: 100%;

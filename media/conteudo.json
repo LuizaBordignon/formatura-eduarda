@@ -5,7 +5,13 @@
   },
   "boasVindas": "Você conseguiu! A família inteira preparou um cantinho cheio de carinho só pra você.",
   "itens": {
-    "stories/01-primeiro-dia.svg": { "autor": "Mamãe", "legenda": "Lembra do primeiro dia de aula?" },
-    "posts/01-turma.svg": { "autor": "Família", "legenda": "A turma mais linda do colégio" }
+    "reels/01-mae.mp4": { "autor": "Mãe" },
+    "reels/02-pai.mp4": { "autor": "Pai" },
+    "reels/03-luiza-irma.mp4": { "autor": "Luiza (irmã)" },
+    "reels/04-vo-gessi.mp4": { "autor": "Vó Gessi" },
+    "reels/05-nona.mp4": { "autor": "Nona" },
+    "reels/06-nono.mp4": { "autor": "Nono" },
+    "reels/07-tia.mp4": { "autor": "Tia" },
+    "reels/08-michele-prima.mp4": { "autor": "Michele (prima)" }
   }
 }

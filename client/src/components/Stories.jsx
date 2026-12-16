@@ -13,7 +13,7 @@ export default function Stories({ stories, inicio = 0, onFechar }) {
   const videoRef = useRef(null)
   const story = stories[indice]
 
-  const proximo = () => (indice < stories.length - 1 ? setIndice(indice + 1) : onFechar(true))
+  const proximo = () => (indice < stories.length - 1 ? setIndice(indice + 1) : onFechar())
   const anterior = () => setIndice(Math.max(0, indice - 1))
 
   useEffect(() => {
@@ -46,7 +46,7 @@ export default function Stories({ stories, inicio = 0, onFechar }) {
 
   useEffect(() => {
     const teclas = (e) => {
-      if (e.key === 'Escape') onFechar(false)
+      if (e.key === 'Escape') onFechar()
       if (e.key === 'ArrowRight') proximo()
       if (e.key === 'ArrowLeft') anterior()
     }
@@ -81,7 +81,7 @@ export default function Stories({ stories, inicio = 0, onFechar }) {
         <header className="stories-topo">
           <Avatar nome={story.autor} tamanho={32} />
           <strong>{story.autor}</strong>
-          <button className="icone-botao icone-botao--claro" onClick={() => onFechar(false)} aria-label="Fechar stories">
+          <button className="icone-botao icone-botao--claro" onClick={() => onFechar()} aria-label="Fechar stories">
             <X size={26} />
           </button>
         </header>
@@ -104,7 +104,10 @@ export default function Stories({ stories, inicio = 0, onFechar }) {
               onEnded={proximo}
             />
           ) : (
-            <img key={story.id} src={story.src} alt={story.legenda || `Foto enviada por ${story.autor}`} draggable="false" />
+            <>
+              <img key={`${story.id}-fundo`} className="stories-fundo" src={story.src} alt="" draggable="false" />
+              <img key={story.id} src={story.src} alt={story.legenda || `Foto enviada por ${story.autor}`} draggable="false" />
+            </>
           )}
         </div>
 

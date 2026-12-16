@@ -2,3 +2,15 @@ node_modules
 dist
 .env
 .vite
+
+# fotos e vídeos da família ficam só no computador (o repositório é público)
+media/**/*.jpg
+media/**/*.jpeg
+media/**/*.png
+media/**/*.webp
+media/**/*.heic
+media/**/*.mp4
+media/**/*.mov
+media/**/*.webm
+media/**/*.ogg
+media/**/*.mp3

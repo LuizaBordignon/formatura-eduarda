@@ -12,7 +12,7 @@ export default function App() {
   const [etapa, setEtapa] = useState('carregando') // carregando | login | boasvindas | app
   const [conteudo, setConteudo] = useState(null)
   const [aba, setAba] = useState('inicio')
-  const [storyAberto, setStoryAberto] = useState(null) // { inicio, aoTerminar }
+  const [storyAberto, setStoryAberto] = useState(null) // índice do story aberto
 
   async function carregar(depois) {
     try {
@@ -34,14 +34,10 @@ export default function App() {
     setEtapa('login')
   }
 
-  // depois do login: parabéns -> stories -> reels
+  // depois do login: parabéns -> stories -> feed (o balão leva aos reels)
   function comecarSurpresa() {
     setEtapa('app')
-    if (conteudo.stories.length) {
-      setStoryAberto({ inicio: 0, aoTerminar: () => setAba('reels') })
-    } else {
-      setAba('reels')
-    }
+    if (conteudo.stories.length) setStoryAberto(0)
   }
 
   if (etapa === 'carregando') return <div className="tela-carregando"><span className="logo">edugram</span></div>
@@ -52,22 +48,14 @@ export default function App() {
     <div className="app">
       <main className={`app-conteudo ${aba === 'reels' ? 'app-conteudo--reels' : ''}`}>
         {aba === 'inicio' && (
-          <Feed conteudo={conteudo} onAbrirStory={(i) => setStoryAberto({ inicio: i })} />
+          <Feed conteudo={conteudo} onAbrirStory={setStoryAberto} />
         )}
-        {aba === 'reels' && <Reels reels={conteudo.reels} ativo={!storyAberto} onVerFotos={() => setAba('inicio')} />}
+        {aba === 'reels' && <Reels reels={conteudo.reels} ativo={storyAberto === null} onVerFotos={() => setAba('inicio')} />}
         {aba === 'perfil' && <Perfil conteudo={conteudo} onSair={sair} />}
       </main>
       <NavBar aba={aba} onMudar={setAba} perfil={conteudo.perfil} />
-      {storyAberto && (
-        <Stories
-          stories={conteudo.stories}
-          inicio={storyAberto.inicio}
-          onFechar={(terminou) => {
-            const depois = storyAberto.aoTerminar
-            setStoryAberto(null)
-            if (depois && terminou) depois()
-          }}
-        />
+      {storyAberto !== null && (
+        <Stories stories={conteudo.stories} inicio={storyAberto} onFechar={() => setStoryAberto(null)} />
       )}
     </div>
   )

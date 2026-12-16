@@ -61,7 +61,7 @@ function nomeDoArquivo(arquivo) {
     .replace(/^\d+[\s._-]*/, '')
     .replace(/[_-]+/g, ' ')
     .trim()
-    .replace(/\b\p{L}/gu, (l) => l.toUpperCase())
+    .replace(/(^|\s)(\p{L})/gu, (_, espaco, l) => espaco + l.toUpperCase())
 }
 
 function lerConfig() {

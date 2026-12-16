@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { Heart } from 'lucide-react'
 import { api } from '../api.js'
 
 export default function Login({ onEntrar }) {
-  const [usuario, setUsuario] = useState('')
-  const [senha, setSenha] = useState('')
+  const [usuario, setUsuario] = useState('eduarda')
+  const [senha, setSenha] = useState('formatura')
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
 
@@ -54,13 +53,9 @@ export default function Login({ onEntrar }) {
         </label>
         {erro && <p id="login-erro" className="login-erro" role="alert">{erro}</p>}
 
-        <button className="botao" disabled={enviando || !usuario || !senha}>
+        <button className="botao" disabled={enviando || !usuario || !senha} autoFocus>
           {enviando ? 'Entrando…' : 'Entrar'}
         </button>
-
-        <p className="login-dica">
-          <Heart size={14} fill="currentColor" aria-hidden="true" /> Pode digitar qualquer coisa, é tudo seu
-        </p>
       </form>
     </div>
   )

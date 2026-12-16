@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Heart, Volume2, VolumeX, Play, Images, Clapperboard } from 'lucide-react'
+import { Heart, Volume2, VolumeX, Play, Images, Clapperboard, ChevronsDown } from 'lucide-react'
 import Avatar from './Avatar.jsx'
 import { useCurtida } from '../curtidas.js'
 
@@ -81,7 +81,10 @@ function Reel({ reel, tocando, mudo, setMudo }) {
 export default function Reels({ reels, ativo, onVerFotos }) {
   const [atual, setAtual] = useState(0)
   const [mudo, setMudo] = useState(false)
+  const [rolou, setRolou] = useState(false)
   const listaRef = useRef(null)
+
+  useEffect(() => { if (atual > 0) setRolou(true) }, [atual])
 
   useEffect(() => {
     const observador = new IntersectionObserver(
@@ -105,6 +108,12 @@ export default function Reels({ reels, ativo, onVerFotos }) {
       {reels.map((reel, i) => (
         <div key={reel.id} data-indice={i} className="reel-slot">
           <Reel reel={reel} tocando={ativo && atual === i} mudo={mudo} setMudo={setMudo} />
+          {i === 0 && !rolou && (
+            <div className="reels-dica" aria-hidden="true">
+              <span>Arraste para ver mais</span>
+              <ChevronsDown size={20} />
+            </div>
+          )}
         </div>
       ))}
       <div className="reel reel--fim" data-indice={reels.length}>

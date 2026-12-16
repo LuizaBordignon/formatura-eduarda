@@ -16,7 +16,14 @@ export default function NavBar({ aba, onMudar, perfil }) {
   return (
     <nav className={`nav ${aba === 'reels' ? 'nav--escuro' : ''}`}>
       {item('inicio', 'Início', <House size={26} strokeWidth={aba === 'inicio' ? 2.6 : 2} />)}
-      {item('reels', 'Reels', <Clapperboard size={26} strokeWidth={aba === 'reels' ? 2.6 : 2} />)}
+      <span className="nav-reels">
+        {aba !== 'reels' && (
+          <button className="balao" onClick={() => onMudar('reels')}>
+            Clique e veja uma surpresa
+          </button>
+        )}
+        {item('reels', 'Reels', <Clapperboard size={26} strokeWidth={aba === 'reels' ? 2.6 : 2} />)}
+      </span>
       {item('perfil', 'Perfil', <Avatar src={perfil.avatar} nome={perfil.nome} tamanho={28} />)}
     </nav>
   )
