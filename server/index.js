@@ -77,7 +77,16 @@ async function lerConfig() {
   }
 }
 
-async function listarPasta(pasta, itens = {}) {
+// versoes.json: versões menores de cada foto (npm run gerar-versoes). Sem ele, usa as originais.
+async function lerVersoes() {
+  try {
+    return JSON.parse(await armazenamento.lerTexto('versoes/versoes.json')) || {}
+  } catch {
+    return {}
+  }
+}
+
+async function listarPasta(pasta, itens = {}, versoes = {}) {
   const arquivos = (await armazenamento.listar(pasta))
     .filter((f) => {
       const ext = path.extname(f).toLowerCase()
@@ -87,10 +96,18 @@ async function listarPasta(pasta, itens = {}) {
   return Promise.all(arquivos.map(async (arquivo) => {
     const chave = `${pasta}/${arquivo}`
     const extra = itens[chave] || {}
+    const v = versoes[chave]
+    const src = await armazenamento.url(chave)
+    const url = (nome) => (v?.[nome] ? armazenamento.url(v[nome]) : src)
     return {
       id: chave,
       tipo: VIDEOS.has(path.extname(arquivo).toLowerCase()) ? 'video' : 'imagem',
-      src: await armazenamento.url(chave),
+      src,
+      pequena: await url('pequena'),
+      media: await url('media'),
+      grande: await url('grande'),
+      largura: v?.largura,
+      altura: v?.altura,
       autor: extra.autor || nomeDoArquivo(arquivo),
       legenda: extra.legenda || '',
     }
@@ -134,13 +151,13 @@ app.get('/api/me', exigirLogin, (req, res) => res.json({ usuario: req.usuario })
 
 app.get('/api/conteudo', exigirLogin, async (_req, res) => {
   try {
-    const config = await lerConfig()
+    const [config, versoes] = await Promise.all([lerConfig(), lerVersoes()])
     const itens = config.itens || {}
     const [avatar, stories, reels, posts] = await Promise.all([
       acharAvatar(),
-      listarPasta('stories', itens),
-      listarPasta('reels', itens),
-      listarPasta('posts', itens),
+      listarPasta('stories', itens, versoes),
+      listarPasta('reels', itens, versoes),
+      listarPasta('posts', itens, versoes),
     ])
     res.json({
       perfil: {

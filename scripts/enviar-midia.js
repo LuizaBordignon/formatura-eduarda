@@ -1,11 +1,13 @@
 // Envia a pasta media/ inteira para o bucket do Cloudflare R2.
 // Uso: npm run enviar-midia   (lê as chaves R2_* do arquivo .env)
-// Arquivos que já estão lá com o mesmo tamanho são pulados.
+// Antes, gera as versões menores das fotos (media/versoes/).
+// Arquivos que já estão lá com o mesmo tamanho e cache são pulados; os .json vão sempre.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { HeadObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3'
 import { clienteR2 } from '../server/armazenamento.js'
+import { gerarVersoes } from './gerar-versoes.js'
 
 try { process.loadEnvFile() } catch { /* .env é opcional */ }
 
@@ -32,8 +34,17 @@ function listarArquivos(dir) {
   })
 }
 
+// As versões têm nome único por conteúdo, então podem ficar guardadas por bem mais tempo.
+function cacheDe(chave) {
+  if (chave.endsWith('.json')) return 'no-cache'
+  return chave.startsWith('versoes/') ? 'private, max-age=31536000, immutable' : 'private, max-age=86400'
+}
+
+await gerarVersoes()
+
 const cliente = clienteR2()
-const arquivos = listarArquivos(MEDIA)
+// os .json por último: o índice só muda depois que as fotos dele já chegaram
+const arquivos = listarArquivos(MEDIA).sort((a, b) => a.endsWith('.json') - b.endsWith('.json'))
 let enviados = 0
 let pulados = 0
 
@@ -41,8 +52,10 @@ for (const caminho of arquivos) {
   const chave = path.relative(MEDIA, caminho).split(path.sep).join('/')
   const tamanho = fs.statSync(caminho).size
 
+  const cache = cacheDe(chave)
+
   const existente = await cliente.send(new HeadObjectCommand({ Bucket: BUCKET, Key: chave })).catch(() => null)
-  if (existente?.ContentLength === tamanho) {
+  if (!chave.endsWith('.json') && existente?.ContentLength === tamanho && existente.CacheControl === cache) {
     pulados++
     continue
   }
@@ -53,6 +66,7 @@ for (const caminho of arquivos) {
     Key: chave,
     Body: fs.readFileSync(caminho),
     ContentType: TIPOS[path.extname(caminho).toLowerCase()],
+    CacheControl: cache,
   }))
   console.log('ok')
   enviados++

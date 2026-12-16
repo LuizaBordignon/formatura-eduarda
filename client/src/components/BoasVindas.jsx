@@ -1,10 +1,19 @@
+import { useEffect } from 'react'
 import { GraduationCap, Sparkles } from 'lucide-react'
 import Avatar from './Avatar.jsx'
+import { precarregar } from '../precarregar.js'
 
 const CORES = ['#f9a8d4', '#fbcfe8', '#c4b5fd', '#fde68a', '#a7f3d0', '#fdba74']
 
 export default function BoasVindas({ conteudo, onContinuar }) {
-  const { perfil, boasVindas } = conteudo
+  const { perfil, boasVindas, stories } = conteudo
+
+  // enquanto ela lê os parabéns, já baixa os primeiros stories e as bolinhas do feed
+  useEffect(() => {
+    const fotos = stories.filter((s) => s.tipo === 'imagem')
+    precarregar([...fotos.slice(0, 3).map((s) => s.grande), ...fotos.map((s) => s.pequena)])
+  }, [stories])
+
   return (
     <div className="boasvindas">
       <div className="confete" aria-hidden="true">

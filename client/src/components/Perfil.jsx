@@ -52,7 +52,7 @@ export default function Perfil({ conteudo, onSair }) {
           <button key={item.id} className="grade-item" onClick={() => setAberto(item)} aria-label={`Abrir ${item.autor}`}>
             {item.tipo === 'video'
               ? <><video src={`${item.src}#t=0.5`} muted preload="metadata" /><Play className="grade-play" size={18} fill="currentColor" /></>
-              : <img src={item.src} alt="" loading="lazy" />}
+              : <img src={item.media} alt="" loading="lazy" />}
           </button>
         ))}
         {itens.length === 0 && <p className="vazio">Nada por aqui ainda.</p>}

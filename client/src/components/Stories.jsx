@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import Avatar from './Avatar.jsx'
+import { precarregar } from '../precarregar.js'
 
 const DURACAO_FOTO = 5000
 
@@ -19,6 +20,8 @@ export default function Stories({ stories, inicio = 0, onFechar }) {
   useEffect(() => {
     progressoRef.current = 0
     setProgresso(0)
+    const seguinte = stories[indice + 1]
+    if (seguinte?.tipo === 'imagem') precarregar([seguinte.grande])
   }, [indice])
 
   // fotos avançam sozinhas; vídeos avançam quando terminam
@@ -105,8 +108,8 @@ export default function Stories({ stories, inicio = 0, onFechar }) {
             />
           ) : (
             <>
-              <img key={`${story.id}-fundo`} className="stories-fundo" src={story.src} alt="" draggable="false" />
-              <img key={story.id} src={story.src} alt={story.legenda || `Foto enviada por ${story.autor}`} draggable="false" />
+              <img key={`${story.id}-fundo`} className="stories-fundo" src={story.pequena} alt="" draggable="false" />
+              <img key={story.id} src={story.grande} alt={story.legenda || `Foto enviada por ${story.autor}`} draggable="false" />
             </>
           )}
         </div>

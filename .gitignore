@@ -14,3 +14,6 @@ media/**/*.mov
 media/**/*.webm
 media/**/*.ogg
 media/**/*.mp3
+
+# versões menores geradas por npm run gerar-versoes
+media/versoes/

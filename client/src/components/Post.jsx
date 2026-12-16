@@ -31,7 +31,7 @@ export default function Post({ post }) {
       <div className="post-midia" onClick={aoTocar}>
         {post.tipo === 'video'
           ? <video src={post.src} controls playsInline preload="metadata" />
-          : <img src={post.src} alt={post.legenda || `Foto de ${post.autor}`} loading="lazy" />}
+          : <img src={post.grande} width={post.largura} height={post.altura} alt={post.legenda || `Foto de ${post.autor}`} loading="lazy" />}
         {coracao > 0 && <Heart key={coracao} className="coracao-pop" size={96} fill="currentColor" aria-hidden="true" />}
       </div>
 

@@ -17,7 +17,7 @@ export default function Feed({ conteudo, onAbrirStory }) {
               <span className="avatar avatar--anel" style={{ '--tam': '64px' }}>
                 {s.tipo === 'video'
                   ? <video src={`${s.src}#t=0.5`} muted preload="metadata" />
-                  : <img src={s.src} alt="" />}
+                  : <img src={s.pequena} alt="" />}
               </span>
               <span className="story-nome">{s.autor}</span>
             </button>

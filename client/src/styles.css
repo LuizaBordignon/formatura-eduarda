@@ -264,7 +264,7 @@ code { background: var(--rosa-claro); padding: 1px 6px; border-radius: 6px; font
 .post-topo div { display: flex; flex-direction: column; line-height: 1.2; }
 .post-topo span { font-size: 12px; color: var(--texto-suave); }
 .post-midia { position: relative; background: var(--rosa-claro); user-select: none; }
-.post-midia img, .post-midia video { width: 100%; max-height: 80vh; object-fit: cover; }
+.post-midia img, .post-midia video { width: 100%; height: auto; max-height: 80vh; object-fit: cover; }
 .post-acoes { display: flex; align-items: center; padding: 2px 4px; }
 .post-salvar { margin-left: auto; }
 .post-texto { padding: 0 14px; }
